@@ -1,0 +1,27 @@
+# Gradle
+.gradle/
+build/
+out/
+bin/
+
+# IDE
+.eclipse/
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Minecraft / Runs
+run/
+logs/
+crash-reports/
+
+# Third-party dependency jars (do not redistribute)
+libs/*.jar
+
+# OS / Misc
+.DS_Store
+Thumbs.db
+*.log

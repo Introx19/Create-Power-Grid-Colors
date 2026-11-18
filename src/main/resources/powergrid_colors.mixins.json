@@ -1,0 +1,29 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.yarik.powergridcolors.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ComponentMixin",
+    "ConnectorMixin",
+    "CircuitLayerMixin",
+    "CircuitSchematicMixin",
+    "CircuitBoardBlockEntityMixin",
+    "SaveSchematicC2SPacketMixin"
+  ],
+  "client": [
+    "client.ComponentFootprintMixin",
+    "client.CircuitSchematicRenderMixin",
+    "client.CircuitEditWidgetMixin",
+    "client.CircuitBoardModelMixin",
+    "client.CircuitDesignTableEditScreenMixin",
+    "client.CircuitDesignTableLoadScreenMixin",
+    "client.CircuitBoardBlockEntityClientMixin",
+    "client.CircuitDesignTableBlockEntityClientMixin",
+    "client.UpdateComponentBiPacketAccessor",
+    "client.ModdedPacketsClientMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
