@@ -4,51 +4,21 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.yarik.powergridcolors.ColorContext;
-import dev.yarik.powergridcolors.client.TraceColorRenderer;
 import net.minecraft.client.gui.GuiGraphics;
 import org.patryk3211.powergrid.circuits.components.Component;
-import org.patryk3211.powergrid.circuits.schematic.CircuitLayer;
 import org.patryk3211.powergrid.circuits.schematic.CircuitSchematic;
 import org.patryk3211.powergrid.circuits.schematic.CircuitSchematicRender;
 import org.patryk3211.powergrid.circuits.schematic.ComponentFootprint;
-import org.patryk3211.powergrid.circuits.schematic.Line;
 import org.patryk3211.powergrid.circuits.schematic.PlacedComponent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-import java.util.List;
-
 /**
- * Handles colored footprint rendering for components and colored trace rendering for circuit layers.
+ * Handles colored footprint rendering for components in CircuitSchematicRender.
  */
 @Mixin(CircuitSchematicRender.class)
 @SuppressWarnings("all")
 public abstract class CircuitSchematicRenderMixin {
-
-    @WrapOperation(
-            method = "render(Lorg/patryk3211/powergrid/circuits/schematic/CircuitSchematic;Lnet/minecraft/client/gui/GuiGraphics;III)V",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lorg/patryk3211/powergrid/circuits/schematic/CircuitSchematicRender;renderLayer(Ljava/util/List;Lnet/minecraft/client/gui/GuiGraphics;IIII)V"
-            )
-    )
-    private static void powergridColors$renderLayerColored(
-            List<Line> lines,
-            GuiGraphics ctx,
-            int xOffset,
-            int yOffset,
-            int scale,
-            int color,
-            Operation<Void> original,
-            @Local(argsOnly = true) CircuitSchematic schematic
-    ) {
-        if (schematic != null) {
-            CircuitLayer layer = (color == -1) ? schematic.front() : schematic.back();
-            TraceColorRenderer.renderLayerColored(layer, ctx, xOffset, yOffset, scale, color);
-        } else {
-            original.call(lines, ctx, xOffset, yOffset, scale, color);
-        }
-    }
 
     // Overload 1 (5 arguments): used in preview/design table view screen
     @WrapOperation(

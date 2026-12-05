@@ -17,6 +17,7 @@
     "client.CircuitEditWidgetMixin",
     "client.CircuitBoardModelMixin",
     "client.CircuitDesignTableEditScreenMixin",
+    "client.CircuitDesignTableScreenMixin",
     "client.CircuitDesignTableLoadScreenMixin",
     "client.CircuitBoardBlockEntityClientMixin",
     "client.CircuitDesignTableBlockEntityClientMixin",
