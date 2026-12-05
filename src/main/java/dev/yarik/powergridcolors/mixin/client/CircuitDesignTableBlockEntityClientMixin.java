@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @SuppressWarnings("all")
 public abstract class CircuitDesignTableBlockEntityClientMixin {
 
-    @Inject(method = "read", at = @At("RETURN"), remap = false)
+    @Inject(method = "read", at = @At("RETURN"))
     private void powergridColors$applyCachedColorsOnRead(CompoundTag tag, boolean clientPacket, CallbackInfo ci) {
         CircuitDesignTableBlockEntity self = (CircuitDesignTableBlockEntity) (Object) this;
         if (self.getLevel() != null && self.getLevel().isClientSide && !ServerPresence.isModPresentOnServer()) {

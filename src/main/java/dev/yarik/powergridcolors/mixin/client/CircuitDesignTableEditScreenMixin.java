@@ -266,7 +266,7 @@ public abstract class CircuitDesignTableEditScreenMixin {
     // Inject PCB Substrate theme overlay before any traces are drawn in renderBg
     @Inject(
             method = "renderBg",
-            at = @At(value = "INVOKE", target = "Lorg/patryk3211/powergrid/circuits/schematic/CircuitSchematicRender;renderLayer(Ljava/util/List;Lnet/minecraft/client/gui/GuiGraphics;IIII)V", remap = false)
+            at = @At(value = "INVOKE", target = "Lorg/patryk3211/powergrid/circuits/schematic/CircuitSchematicRender;renderLayer(Ljava/util/List;Lnet/minecraft/client/gui/GuiGraphics;IIII)V")
     )
     private void powergridColors$renderPcbSubstrate(GuiGraphics ctx, float delta, int mouseX, int mouseY, CallbackInfo ci) {
         if (!powergridColors$substrateDrawnThisFrame) {
@@ -293,7 +293,7 @@ public abstract class CircuitDesignTableEditScreenMixin {
 
     @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(
             method = "renderBg",
-            at = @At(value = "INVOKE", target = "Lorg/patryk3211/powergrid/circuits/schematic/CircuitSchematicRender;renderLayer(Ljava/util/List;Lnet/minecraft/client/gui/GuiGraphics;IIII)V", remap = false)
+            at = @At(value = "INVOKE", target = "Lorg/patryk3211/powergrid/circuits/schematic/CircuitSchematicRender;renderLayer(Ljava/util/List;Lnet/minecraft/client/gui/GuiGraphics;IIII)V")
     )
     private void powergridColors$renderEditorLayerColored(
             List<Line> lines,

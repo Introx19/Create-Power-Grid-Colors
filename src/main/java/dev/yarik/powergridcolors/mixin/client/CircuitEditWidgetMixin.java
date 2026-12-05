@@ -27,8 +27,7 @@ public abstract class CircuitEditWidgetMixin {
     @ModifyArg(
             method = "doRender",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;fill(IIIII)V"),
-            index = 4,
-            remap = false
+            index = 4
     )
     private int powergridColors$modifyLinePreviewColor(int originalColor) {
         if (originalColor == 0x80FFFFFF) {
@@ -40,9 +39,7 @@ public abstract class CircuitEditWidgetMixin {
     @WrapOperation(
             method = "doRender",
             at = @At(value = "INVOKE",
-                    target = "Lorg/patryk3211/powergrid/circuits/schematic/ComponentFootprint;render(Lnet/minecraft/client/gui/GuiGraphics;Lorg/patryk3211/powergrid/circuits/components/Component;IIZ)V",
-                    remap = false),
-            remap = false
+                    target = "Lorg/patryk3211/powergrid/circuits/schematic/ComponentFootprint;render(Lnet/minecraft/client/gui/GuiGraphics;Lorg/patryk3211/powergrid/circuits/components/Component;IIZ)V")
     )
     private void powergridColors$wrapGhostRender(ComponentFootprint footprint, GuiGraphics ctx, Component component,
                                                  int x, int y, boolean hovering,

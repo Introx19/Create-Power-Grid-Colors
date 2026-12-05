@@ -24,8 +24,7 @@ public abstract class CircuitDesignTableLoadScreenMixin {
             at = @At(
                     value = "INVOKE",
                     target = "Lorg/patryk3211/powergrid/circuits/schematic/CircuitSchematic;fromNbt(Lnet/minecraft/nbt/CompoundTag;)Lorg/patryk3211/powergrid/circuits/schematic/CircuitSchematic;"
-            ),
-            remap = false
+            )
     )
     private CircuitSchematic powergridColors$cacheLoadedSchematicColors(CompoundTag tag) {
         CircuitSchematic schematic = CircuitSchematic.fromNbt(tag);

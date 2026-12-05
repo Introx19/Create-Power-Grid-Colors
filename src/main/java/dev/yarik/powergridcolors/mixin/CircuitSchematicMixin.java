@@ -24,7 +24,7 @@ public class CircuitSchematicMixin {
     @Unique
     private ColorPreservationHelper.Snapshot powergridColors$pendingSnapshot;
 
-    @Inject(method = "serializeNbt()Lnet/minecraft/nbt/CompoundTag;", at = @At("RETURN"), remap = false)
+    @Inject(method = "serializeNbt()Lnet/minecraft/nbt/CompoundTag;", at = @At("RETURN"))
     private void powergridColors$serializeNbt(CallbackInfoReturnable<CompoundTag> cir) {
         CompoundTag tag = cir.getReturnValue();
         if (tag != null) {
@@ -33,7 +33,7 @@ public class CircuitSchematicMixin {
         }
     }
 
-    @Inject(method = "deserializeNbt(Lnet/minecraft/nbt/CompoundTag;)V", at = @At("HEAD"), remap = false)
+    @Inject(method = "deserializeNbt(Lnet/minecraft/nbt/CompoundTag;)V", at = @At("HEAD"))
     private void powergridColors$beforeDeserializeNbt(CompoundTag tag, CallbackInfo ci) {
         if (tag != null && !ColorPreservationHelper.hasAnyColorData(tag)) {
             powergridColors$pendingSnapshot = ColorPreservationHelper.takeSnapshot((CircuitSchematic) (Object) this);
@@ -42,7 +42,7 @@ public class CircuitSchematicMixin {
         }
     }
 
-    @Inject(method = "deserializeNbt(Lnet/minecraft/nbt/CompoundTag;)V", at = @At("RETURN"), remap = false)
+    @Inject(method = "deserializeNbt(Lnet/minecraft/nbt/CompoundTag;)V", at = @At("RETURN"))
     private void powergridColors$deserializeNbt(CompoundTag tag, CallbackInfo ci) {
         if (tag != null) {
             TraceColorHelper.deserializeColors(tag, (ITraceColorLayer) front, (ITraceColorLayer) back);

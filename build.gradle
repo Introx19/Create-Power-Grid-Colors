@@ -39,6 +39,13 @@ tasks.withType(JavaCompile).configureEach {
     options.release = 17
 }
 
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}
+
 jar {
     from('LICENSE') {
         rename { "${it}_${project.base.archivesName.get()}" }

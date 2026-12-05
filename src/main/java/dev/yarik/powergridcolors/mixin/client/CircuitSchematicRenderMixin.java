@@ -29,10 +29,8 @@ public abstract class CircuitSchematicRenderMixin {
             method = "render(Lorg/patryk3211/powergrid/circuits/schematic/CircuitSchematic;Lnet/minecraft/client/gui/GuiGraphics;III)V",
             at = @At(
                     value = "INVOKE",
-                    target = "Lorg/patryk3211/powergrid/circuits/schematic/CircuitSchematicRender;renderLayer(Ljava/util/List;Lnet/minecraft/client/gui/GuiGraphics;IIII)V",
-                    remap = false
-            ),
-            remap = false
+                    target = "Lorg/patryk3211/powergrid/circuits/schematic/CircuitSchematicRender;renderLayer(Ljava/util/List;Lnet/minecraft/client/gui/GuiGraphics;IIII)V"
+            )
     )
     private static void powergridColors$renderLayerColored(
             List<Line> lines,
@@ -56,9 +54,7 @@ public abstract class CircuitSchematicRenderMixin {
     @WrapOperation(
             method = "renderComponents(Lorg/patryk3211/powergrid/circuits/schematic/CircuitSchematic;Lnet/minecraft/client/gui/GuiGraphics;III)V",
             at = @At(value = "INVOKE",
-                    target = "Lorg/patryk3211/powergrid/circuits/schematic/ComponentFootprint;render(Lnet/minecraft/client/gui/GuiGraphics;Lorg/patryk3211/powergrid/circuits/components/Component;IIZ)V",
-                    remap = false),
-            remap = false
+                    target = "Lorg/patryk3211/powergrid/circuits/schematic/ComponentFootprint;render(Lnet/minecraft/client/gui/GuiGraphics;Lorg/patryk3211/powergrid/circuits/components/Component;IIZ)V")
     )
     private static void powergridColors$wrapFootprintRenderPreview(ComponentFootprint footprint, GuiGraphics ctx, Component component,
                                                                    int x, int y, boolean hovering,
@@ -76,9 +72,7 @@ public abstract class CircuitSchematicRenderMixin {
     @WrapOperation(
             method = "renderComponents(Lorg/patryk3211/powergrid/circuits/schematic/CircuitSchematic;Lnet/minecraft/client/gui/GuiGraphics;IIIII)V",
             at = @At(value = "INVOKE",
-                    target = "Lorg/patryk3211/powergrid/circuits/schematic/ComponentFootprint;render(Lnet/minecraft/client/gui/GuiGraphics;Lorg/patryk3211/powergrid/circuits/components/Component;IIZ)V",
-                    remap = false),
-            remap = false
+                    target = "Lorg/patryk3211/powergrid/circuits/schematic/ComponentFootprint;render(Lnet/minecraft/client/gui/GuiGraphics;Lorg/patryk3211/powergrid/circuits/components/Component;IIZ)V")
     )
     private static void powergridColors$wrapFootprintRenderEditor(ComponentFootprint footprint, GuiGraphics ctx, Component component,
                                                                    int x, int y, boolean hovering,
