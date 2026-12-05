@@ -17,16 +17,16 @@ public final class ConnectorColorHelper {
 
     private ConnectorColorHelper() {}
 
-    public static RenderContext.QuadTransform createTransform(PlacedComponent placed) {
-        if (placed == null || !(placed.component instanceof ConnectorComponent)) {
-            return null;
+    public static RenderContext.QuadTransform wrapOffsetTransform(RenderContext.QuadTransform originalTransform, PlacedComponent placed) {
+        if (originalTransform == null || placed == null || !(placed.component instanceof ConnectorComponent)) {
+            return originalTransform;
         }
         if (!placed.has(ColorProperties.TERMINAL_COLOR)) {
-            return null;
+            return originalTransform;
         }
         ComponentColor color = placed.get(ColorProperties.TERMINAL_COLOR);
         if (color == null || color.isDefault()) {
-            return null;
+            return originalTransform;
         }
 
         final int argb = color.argb;
@@ -38,12 +38,19 @@ public final class ConnectorColorHelper {
         final TextureAtlasSprite targetSprite = whiteSprite;
 
         return quad -> {
+            // Check local Y before OffsetTransform shifts coordinates and overwrites vertex color with -1
             float maxY = -100f;
             for (int i = 0; i < 4; i++) {
                 float y = quad.y(i);
                 if (y > maxY) maxY = y;
             }
-            if (maxY <= 1.01f / 16.0f) {
+            boolean isBase = maxY <= 1.01f / 16.0f;
+
+            if (!originalTransform.transform(quad)) {
+                return false;
+            }
+
+            if (isBase) {
                 quad.color(argb, argb, argb, argb);
                 if (targetSprite != null) {
                     float u0 = targetSprite.getU0();

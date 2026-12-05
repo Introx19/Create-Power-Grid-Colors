@@ -5,21 +5,14 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.yarik.powergridcolors.ConnectorColorHelper;
 import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.core.BlockPos;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockAndTintGetter;
-import net.minecraft.world.level.block.state.BlockState;
 import org.patryk3211.powergrid.circuits.components.fabric.CircuitBoardModel;
 import org.patryk3211.powergrid.circuits.schematic.PlacedComponent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-import java.util.function.Supplier;
-
 /**
  * Mixin into Fabric's CircuitBoardModel to tint and retexture the 3D connector model quads
- * on the circuit board in the world.
+ * after OffsetTransform / RotateOffsetTransform runs (which would otherwise overwrite color with -1).
  */
 @Mixin(CircuitBoardModel.class)
 @SuppressWarnings("all")
@@ -29,30 +22,33 @@ public abstract class CircuitBoardModelMixin {
             method = "emitBlockQuads",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/resources/model/BakedModel;emitBlockQuads(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Ljava/util/function/Supplier;Lnet/fabricmc/fabric/api/renderer/v1/render/RenderContext;)V",
+                    target = "Lnet/fabricmc/fabric/api/renderer/v1/render/RenderContext;pushTransform(Lnet/fabricmc/fabric/api/renderer/v1/render/RenderContext$QuadTransform;)V",
                     ordinal = 1
             )
     )
-    private void powergridColors$colorConnectorQuads(
-            BakedModel model,
-            BlockAndTintGetter blockView,
-            BlockState state,
-            BlockPos pos,
-            Supplier<RandomSource> randomSupplier,
+    private void powergridColors$wrapRotateOffsetTransform(
             RenderContext context,
+            RenderContext.QuadTransform transform,
             Operation<Void> original,
             @Local PlacedComponent placed
     ) {
-        RenderContext.QuadTransform transform = ConnectorColorHelper.createTransform(placed);
-        if (transform != null) {
-            context.pushTransform(transform);
-            try {
-                original.call(model, blockView, state, pos, randomSupplier, context);
-            } finally {
-                context.popTransform();
-            }
-        } else {
-            original.call(model, blockView, state, pos, randomSupplier, context);
-        }
+        original.call(context, ConnectorColorHelper.wrapOffsetTransform(transform, placed));
+    }
+
+    @WrapOperation(
+            method = "emitBlockQuads",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/fabricmc/fabric/api/renderer/v1/render/RenderContext;pushTransform(Lnet/fabricmc/fabric/api/renderer/v1/render/RenderContext$QuadTransform;)V",
+                    ordinal = 2
+            )
+    )
+    private void powergridColors$wrapOffsetTransform(
+            RenderContext context,
+            RenderContext.QuadTransform transform,
+            Operation<Void> original,
+            @Local PlacedComponent placed
+    ) {
+        original.call(context, ConnectorColorHelper.wrapOffsetTransform(transform, placed));
     }
 }
