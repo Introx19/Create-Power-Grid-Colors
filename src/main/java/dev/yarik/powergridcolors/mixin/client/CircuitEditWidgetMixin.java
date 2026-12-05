@@ -27,8 +27,7 @@ public abstract class CircuitEditWidgetMixin {
     @ModifyArg(
             method = "doRender",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;fill(IIIII)V"),
-            index = 4,
-            remap = false
+            index = 4
     )
     private int powergridColors$modifyLinePreviewColor(int originalColor) {
         if (originalColor == 0x80FFFFFF) {
