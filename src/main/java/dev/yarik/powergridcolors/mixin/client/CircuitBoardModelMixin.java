@@ -5,7 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.yarik.powergridcolors.ConnectorColorHelper;
 import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.neoforged.neoforge.client.model.IQuadTransformer;
+import net.minecraftforge.client.model.IQuadTransformer;
 import org.patryk3211.powergrid.circuits.components.forge.CircuitBoardModel;
 import org.patryk3211.powergrid.circuits.schematic.PlacedComponent;
 import org.spongepowered.asm.mixin.Mixin;
@@ -22,12 +22,13 @@ import java.util.List;
 public abstract class CircuitBoardModelMixin {
 
     @WrapOperation(
-            method = "getQuads(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;Lnet/minecraft/util/RandomSource;Lnet/neoforged/neoforge/client/model/data/ModelData;Lnet/minecraft/client/renderer/RenderType;)Ljava/util/List;",
+            method = "getQuads(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;Lnet/minecraft/util/RandomSource;Lnet/minecraftforge/client/model/data/ModelData;Lnet/minecraft/client/renderer/RenderType;)Ljava/util/List;",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/neoforged/neoforge/client/model/IQuadTransformer;process(Ljava/util/List;)Ljava/util/List;",
+                    target = "Lnet/minecraftforge/client/model/IQuadTransformer;process(Ljava/util/List;)Ljava/util/List;",
                     ordinal = 0
-            )
+            ),
+            remap = false
     )
     private List<BakedQuad> powergridColors$colorConnectorQuads(
             IQuadTransformer transformer,

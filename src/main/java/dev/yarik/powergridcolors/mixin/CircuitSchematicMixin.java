@@ -3,7 +3,6 @@ package dev.yarik.powergridcolors.mixin;
 import dev.yarik.powergridcolors.ColorPreservationHelper;
 import dev.yarik.powergridcolors.ITraceColorLayer;
 import dev.yarik.powergridcolors.TraceColorHelper;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import org.patryk3211.powergrid.circuits.schematic.CircuitLayer;
 import org.patryk3211.powergrid.circuits.schematic.CircuitSchematic;
@@ -25,8 +24,8 @@ public class CircuitSchematicMixin {
     @Unique
     private ColorPreservationHelper.Snapshot powergridColors$pendingSnapshot;
 
-    @Inject(method = "serializeNbt(Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/nbt/CompoundTag;", at = @At("RETURN"), remap = false)
-    private void powergridColors$serializeNbt(HolderLookup.Provider provider, CallbackInfoReturnable<CompoundTag> cir) {
+    @Inject(method = "serializeNbt()Lnet/minecraft/nbt/CompoundTag;", at = @At("RETURN"), remap = false)
+    private void powergridColors$serializeNbt(CallbackInfoReturnable<CompoundTag> cir) {
         CompoundTag tag = cir.getReturnValue();
         if (tag != null) {
             tag.putBoolean(ColorPreservationHelper.PRESENT_TAG, true);
@@ -34,8 +33,8 @@ public class CircuitSchematicMixin {
         }
     }
 
-    @Inject(method = "serializeSafeNbt(Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/nbt/CompoundTag;", at = @At("RETURN"), remap = false)
-    private void powergridColors$serializeSafeNbt(HolderLookup.Provider provider, CallbackInfoReturnable<CompoundTag> cir) {
+    @Inject(method = "serializeSafeNbt()Lnet/minecraft/nbt/CompoundTag;", at = @At("RETURN"), remap = false)
+    private void powergridColors$serializeSafeNbt(CallbackInfoReturnable<CompoundTag> cir) {
         CompoundTag tag = cir.getReturnValue();
         if (tag != null) {
             tag.putBoolean(ColorPreservationHelper.PRESENT_TAG, true);
@@ -43,8 +42,8 @@ public class CircuitSchematicMixin {
         }
     }
 
-    @Inject(method = "deserializeNbt(Lnet/minecraft/core/HolderLookup$Provider;Lnet/minecraft/nbt/CompoundTag;)V", at = @At("HEAD"), remap = false)
-    private void powergridColors$beforeDeserializeNbt(HolderLookup.Provider provider, CompoundTag tag, CallbackInfo ci) {
+    @Inject(method = "deserializeNbt(Lnet/minecraft/nbt/CompoundTag;)V", at = @At("HEAD"), remap = false)
+    private void powergridColors$beforeDeserializeNbt(CompoundTag tag, CallbackInfo ci) {
         if (tag != null && !ColorPreservationHelper.hasAnyColorData(tag)) {
             powergridColors$pendingSnapshot = ColorPreservationHelper.takeSnapshot((CircuitSchematic) (Object) this);
         } else {
@@ -52,8 +51,8 @@ public class CircuitSchematicMixin {
         }
     }
 
-    @Inject(method = "deserializeNbt(Lnet/minecraft/core/HolderLookup$Provider;Lnet/minecraft/nbt/CompoundTag;)V", at = @At("RETURN"), remap = false)
-    private void powergridColors$deserializeNbt(HolderLookup.Provider provider, CompoundTag tag, CallbackInfo ci) {
+    @Inject(method = "deserializeNbt(Lnet/minecraft/nbt/CompoundTag;)V", at = @At("RETURN"), remap = false)
+    private void powergridColors$deserializeNbt(CompoundTag tag, CallbackInfo ci) {
         if (tag != null) {
             TraceColorHelper.deserializeColors(tag, (ITraceColorLayer) front, (ITraceColorLayer) back);
         }

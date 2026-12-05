@@ -3,16 +3,15 @@ package dev.yarik.powergridcolors.network;
 import dev.yarik.powergridcolors.PowergridColors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
 /**
  * Client-only network lifecycle handlers for updating {@link ServerPresence}.
  */
-@EventBusSubscriber(modid = PowergridColors.MOD_ID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = PowergridColors.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class ClientNetworkEvents {
     private ClientNetworkEvents() {}
 
@@ -30,9 +29,9 @@ public final class ClientNetworkEvents {
         if (listener == null && event.getPlayer() != null) {
             listener = event.getPlayer().connection;
         }
-        if (listener != null && listener.hasChannel(PresencePingC2SPayload.TYPE)) {
+        if (listener != null && ModNetworking.CHANNEL.isRemotePresent(listener.getConnection())) {
             ServerPresence.setModPresentOnServer(true);
-            PacketDistributor.sendToServer(PresencePingC2SPayload.INSTANCE);
+            ModNetworking.CHANNEL.sendToServer(new PresencePingPacket());
         }
     }
 

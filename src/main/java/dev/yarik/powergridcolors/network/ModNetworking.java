@@ -1,35 +1,51 @@
 package dev.yarik.powergridcolors.network;
 
 import dev.yarik.powergridcolors.PowergridColors;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.network.NetworkDirection;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.simple.SimpleChannel;
+
+import java.util.Optional;
 
 /**
- * Registers optional network payloads for server-presence detection.
- * <p>
- * Payloads are marked {@link PayloadRegistrar#optional()} so clients can connect to servers
- * without {@code powergrid_colors} installed (and vice versa) without being disconnected.
+ * Registers an optional Forge {@link SimpleChannel} for server-presence detection.
+ * Both client and server accept missing channels so clients can join servers without
+ * {@code powergrid_colors} installed (and vice versa).
  */
-@EventBusSubscriber(modid = PowergridColors.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public final class ModNetworking {
     private static final String PROTOCOL_VERSION = "1";
 
+    public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
+            new ResourceLocation(PowergridColors.MOD_ID, "presence"),
+            () -> PROTOCOL_VERSION,
+            v -> true,
+            v -> true
+    );
+
+    private static boolean registered = false;
+
     private ModNetworking() {}
 
-    @SubscribeEvent
-    public static void onRegisterPayloadHandlers(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION).optional();
-        registrar.playToServer(
-                PresencePingC2SPayload.TYPE,
-                PresencePingC2SPayload.STREAM_CODEC,
-                PresencePingC2SPayload::handle
+    public static void register() {
+        if (registered) return;
+        registered = true;
+        int id = 0;
+        CHANNEL.registerMessage(
+                id++,
+                PresencePingPacket.class,
+                PresencePingPacket::encode,
+                PresencePingPacket::decode,
+                PresencePingPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_SERVER)
         );
-        registrar.playToClient(
-                PresencePongS2CPayload.TYPE,
-                PresencePongS2CPayload.STREAM_CODEC,
-                PresencePongS2CPayload::handle
+        CHANNEL.registerMessage(
+                id,
+                PresencePongPacket.class,
+                PresencePongPacket::encode,
+                PresencePongPacket::decode,
+                PresencePongPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT)
         );
     }
 }

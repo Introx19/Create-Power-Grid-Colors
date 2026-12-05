@@ -6,8 +6,8 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.neoforged.neoforge.client.model.IQuadTransformer;
-import net.neoforged.neoforge.client.model.QuadTransformers;
+import net.minecraftforge.client.model.IQuadTransformer;
+import net.minecraftforge.client.model.QuadTransformers;
 import org.patryk3211.powergrid.circuits.components.ConnectorComponent;
 import org.patryk3211.powergrid.circuits.schematic.PlacedComponent;
 
@@ -24,7 +24,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 @SuppressWarnings("all")
 public final class ConnectorColorHelper {
     private static final AtomicInteger CONNECTOR_MODEL_LOGS = new AtomicInteger();
-    private static final ResourceLocation WHITE_CONCRETE = ResourceLocation.withDefaultNamespace("block/white_concrete");
+    private static final ResourceLocation WHITE_CONCRETE = new ResourceLocation("minecraft", "block/white_concrete");
 
     private ConnectorColorHelper() {}
 

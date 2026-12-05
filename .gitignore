@@ -20,6 +20,7 @@ crash-reports/
 
 # Third-party dependency jars (do not redistribute)
 libs/*.jar
+libs-*/
 
 # OS / Misc
 .DS_Store

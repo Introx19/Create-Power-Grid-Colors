@@ -1,9 +1,11 @@
 package dev.yarik.powergridcolors.mixin;
 
+import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import dev.architectury.networking.NetworkManager;
 import dev.yarik.powergridcolors.ColorPreservationHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.patryk3211.powergrid.circuits.editor.CircuitDesignTableBlockEntity;
 import org.patryk3211.powergrid.circuits.schematic.ISchematicHolder;
@@ -29,29 +31,36 @@ public class SaveSchematicC2SPacketMixin {
     @Unique
     private ColorPreservationHelper.Snapshot powergridColors$holderSnapshot;
 
-    @Inject(method = "handle(Lnet/minecraft/server/level/ServerPlayer;)V", at = @At("HEAD"), remap = false)
-    private void powergridColors$beforeHandle(ServerPlayer player, CallbackInfo ci) {
+    @Inject(method = "lambda$handle$0(Ldev/architectury/networking/NetworkManager$PacketContext;)V", at = @At("HEAD"), remap = false)
+    private void powergridColors$beforeHandle(NetworkManager.PacketContext context, CallbackInfo ci) {
         powergridColors$holderSnapshot = null;
-        if (player == null || pos == null || nbt == null || ColorPreservationHelper.hasAnyColorData(nbt)) {
+        if (context == null || pos == null || nbt == null || ColorPreservationHelper.hasAnyColorData(nbt)) {
             return;
         }
-        BlockEntity be = player.serverLevel().getBlockEntity(pos);
+        Player player = context.getPlayer();
+        if (player == null || player.level() == null) return;
+        BlockEntity be = player.level().getBlockEntity(pos);
         if (be instanceof ISchematicHolder holder && !(be instanceof CircuitDesignTableBlockEntity)) {
             powergridColors$holderSnapshot = ColorPreservationHelper.takeSnapshot(holder.getSchematic());
         }
     }
 
-    @Inject(method = "handle(Lnet/minecraft/server/level/ServerPlayer;)V", at = @At("RETURN"), remap = false)
-    private void powergridColors$afterHandle(ServerPlayer player, CallbackInfo ci) {
-        if (powergridColors$holderSnapshot == null || player == null || pos == null) {
+    @Inject(method = "lambda$handle$0(Ldev/architectury/networking/NetworkManager$PacketContext;)V", at = @At("RETURN"), remap = false)
+    private void powergridColors$afterHandle(NetworkManager.PacketContext context, CallbackInfo ci) {
+        if (powergridColors$holderSnapshot == null || context == null || pos == null) {
             powergridColors$holderSnapshot = null;
             return;
         }
-        BlockEntity be = player.serverLevel().getBlockEntity(pos);
+        Player player = context.getPlayer();
+        if (player == null || player.level() == null) {
+            powergridColors$holderSnapshot = null;
+            return;
+        }
+        BlockEntity be = player.level().getBlockEntity(pos);
         if (be instanceof ISchematicHolder holder) {
             ColorPreservationHelper.restoreColors(holder.getSchematic(), powergridColors$holderSnapshot);
             be.setChanged();
-            if (be instanceof com.simibubi.create.foundation.blockEntity.SmartBlockEntity smartBe) {
+            if (be instanceof SmartBlockEntity smartBe) {
                 smartBe.notifyUpdate();
             }
         }

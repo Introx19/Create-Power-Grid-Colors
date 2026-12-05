@@ -3,7 +3,6 @@ package dev.yarik.powergridcolors.mixin.client;
 import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import dev.yarik.powergridcolors.client.LocalColorCache;
 import dev.yarik.powergridcolors.network.ServerPresence;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import org.patryk3211.powergrid.circuits.editor.AbstractCircuitDesignTableMenu;
 import org.patryk3211.powergrid.circuits.editor.CircuitDesignTableLoadScreen;
@@ -24,12 +23,12 @@ public abstract class CircuitDesignTableLoadScreenMixin {
             method = "load()V",
             at = @At(
                     value = "INVOKE",
-                    target = "Lorg/patryk3211/powergrid/circuits/schematic/CircuitSchematic;fromNbt(Lnet/minecraft/core/HolderLookup$Provider;Lnet/minecraft/nbt/CompoundTag;)Lorg/patryk3211/powergrid/circuits/schematic/CircuitSchematic;"
+                    target = "Lorg/patryk3211/powergrid/circuits/schematic/CircuitSchematic;fromNbt(Lnet/minecraft/nbt/CompoundTag;)Lorg/patryk3211/powergrid/circuits/schematic/CircuitSchematic;"
             ),
             remap = false
     )
-    private CircuitSchematic powergridColors$cacheLoadedSchematicColors(HolderLookup.Provider provider, CompoundTag tag) {
-        CircuitSchematic schematic = CircuitSchematic.fromNbt(provider, tag);
+    private CircuitSchematic powergridColors$cacheLoadedSchematicColors(CompoundTag tag) {
+        CircuitSchematic schematic = CircuitSchematic.fromNbt(tag);
         if (!ServerPresence.isModPresentOnServer() && schematic != null) {
             var menu = ((AbstractSimiContainerScreen<?>) (Object) this).getMenu();
             if (menu instanceof AbstractCircuitDesignTableMenu<?> tableMenu && tableMenu.contentHolder != null) {
