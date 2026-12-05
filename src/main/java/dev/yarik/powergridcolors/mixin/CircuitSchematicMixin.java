@@ -33,15 +33,6 @@ public class CircuitSchematicMixin {
         }
     }
 
-    @Inject(method = "serializeSafeNbt()Lnet/minecraft/nbt/CompoundTag;", at = @At("RETURN"), remap = false)
-    private void powergridColors$serializeSafeNbt(CallbackInfoReturnable<CompoundTag> cir) {
-        CompoundTag tag = cir.getReturnValue();
-        if (tag != null) {
-            tag.putBoolean(ColorPreservationHelper.PRESENT_TAG, true);
-            TraceColorHelper.serializeColors(tag, (ITraceColorLayer) front, (ITraceColorLayer) back);
-        }
-    }
-
     @Inject(method = "deserializeNbt(Lnet/minecraft/nbt/CompoundTag;)V", at = @At("HEAD"), remap = false)
     private void powergridColors$beforeDeserializeNbt(CompoundTag tag, CallbackInfo ci) {
         if (tag != null && !ColorPreservationHelper.hasAnyColorData(tag)) {

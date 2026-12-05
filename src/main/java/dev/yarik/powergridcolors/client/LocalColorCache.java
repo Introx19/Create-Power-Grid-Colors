@@ -12,8 +12,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.fml.loading.FMLPaths;
 import org.patryk3211.powergrid.circuits.components.ComponentRegistry;
 import org.patryk3211.powergrid.circuits.schematic.CircuitLayer;
 import org.patryk3211.powergrid.circuits.schematic.CircuitSchematic;
@@ -40,7 +40,7 @@ import java.util.Map;
 public final class LocalColorCache {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Type CACHE_MAP_TYPE = new TypeToken<Map<String, CacheEntry>>() {}.getType();
-    private static final Path CACHE_FILE = FMLPaths.CONFIGDIR.get().resolve("powergrid_colors_cache.json");
+    private static final Path CACHE_FILE = FabricLoader.getInstance().getConfigDir().resolve("powergrid_colors_cache.json");
 
     private static final Map<String, CacheEntry> ENTRIES = new HashMap<>();
     private static boolean loaded = false;
@@ -192,7 +192,7 @@ public final class LocalColorCache {
         for (int y = 0; y < 16; y++) {
             for (int x = 0; x < 16; x++) {
                 byte c = decoded[y * 16 + x];
-                if (c != 0 && layer.hasTrace(x, y)) {
+                if (c != 0 && layer.get(x, y)) {
                     colorLayer.powergridColors$setColor(x, y, c);
                 }
             }
@@ -238,11 +238,11 @@ public final class LocalColorCache {
         for (int y = 0; y < 16; y++) {
             for (int x = 0; x < 16; x++) {
                 int idx = y * 16 + x;
-                if (schematic.hasTrace(CircuitSchematic.Layer.FRONT, x, y)) {
+                if (schematic.front().get(x, y)) {
                     frontBits[idx >> 3] |= (byte) (1 << (idx & 7));
                     anyContent = true;
                 }
-                if (schematic.hasTrace(CircuitSchematic.Layer.BACK, x, y)) {
+                if (schematic.back().get(x, y)) {
                     backBits[idx >> 3] |= (byte) (1 << (idx & 7));
                     anyContent = true;
                 }

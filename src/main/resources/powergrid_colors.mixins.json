@@ -9,7 +9,6 @@
     "ConnectorMixin",
     "CircuitLayerMixin",
     "CircuitSchematicMixin",
-    "CircuitBoardBlockEntityMixin",
     "SaveSchematicC2SPacketMixin"
   ],
   "client": [

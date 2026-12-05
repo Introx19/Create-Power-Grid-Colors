@@ -1,67 +1,37 @@
 plugins {
-    id 'java'
-    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
-    id 'org.spongepowered.mixin' version '0.7.+'
+    id 'fabric-loom' version '1.7-SNAPSHOT'
 }
 
-version = "${mod_version}-mc1.20.1-forge"
+version = "${mod_version}-mc1.20.1-fabric"
 group = mod_group_id
 
 base {
     archivesName = 'powergrid-colors'
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(17)
-
-minecraft {
-    mappings channel: 'official', version: minecraft_version
-
-    copyIdeResources = true
-
-    runs {
-        configureEach {
-            workingDirectory project.file('run')
-            property 'forge.logging.markers', 'REGISTRIES'
-            property 'forge.logging.console.level', 'debug'
-            mods {
-                "${mod_id}" {
-                    source sourceSets.main
-                }
-            }
-        }
-        client {
-        }
-        server {
-            args '--nogui'
-        }
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
     }
 }
 
-mixin {
-    add sourceSets.main, 'powergrid_colors.refmap.json'
-    config 'powergrid_colors.mixins.json'
+loom {
+    mixin {
+        defaultRefmapName = 'powergrid_colors.refmap.json'
+    }
 }
 
 repositories {
     mavenCentral()
-    flatDir {
-        dir 'libs-1.20.1'
-    }
 }
 
 dependencies {
-    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
 
-    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
-    annotationProcessor 'io.github.llamalad7:mixinextras-common:0.4.1'
-    compileOnly 'io.github.llamalad7:mixinextras-common:0.4.1'
-
-    compileOnly fg.deobf('local:powergrid-mc1.20.1:0.6.2')
-    compileOnly fg.deobf('local:create-1.20.1:6.0.8')
-    compileOnly fg.deobf('local:flywheel-forge-1.20.1:1.0.5')
-    compileOnly fg.deobf('local:Ponder-Forge-1.20.1:1.0.91')
-    compileOnly fg.deobf('local:Registrate-MC1.20:1.3.3')
-    compileOnly fg.deobf('local:architectury:9.2.14-forge')
+    modCompileOnly fileTree(dir: 'libs-1.20.1-fabric', include: ['*.jar'])
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -70,16 +40,7 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 jar {
-    manifest {
-        attributes([
-            'Specification-Title'     : mod_id,
-            'Specification-Vendor'    : 'Introx',
-            'Specification-Version'   : '1',
-            'Implementation-Title'    : project.name,
-            'Implementation-Version'  : project.version,
-            'Implementation-Vendor'   : 'Introx',
-            'MixinConfigs'            : 'powergrid_colors.mixins.json'
-        ])
+    from('LICENSE') {
+        rename { "${it}_${project.base.archivesName.get()}" }
     }
-    finalizedBy 'reobfJar'
 }

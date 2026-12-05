@@ -1,42 +1,32 @@
 package dev.yarik.powergridcolors.network;
 
-import dev.yarik.powergridcolors.PowergridColors;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 
 /**
- * Client-only network lifecycle handlers for updating {@link ServerPresence}.
+ * Client-only network lifecycle handlers for updating {@link ServerPresence} on Fabric.
  */
-@Mod.EventBusSubscriber(modid = PowergridColors.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class ClientNetworkEvents {
     private ClientNetworkEvents() {}
 
-    @SubscribeEvent
-    public static void onLoggingIn(ClientPlayerNetworkEvent.LoggingIn event) {
-        ServerPresence.reset();
+    public static void register() {
+        ClientPlayNetworking.registerGlobalReceiver(ModNetworking.PONG_ID, (client, handler, buf, responseSender) ->
+                client.execute(() -> ServerPresence.setModPresentOnServer(true))
+        );
 
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.isLocalServer()) {
-            ServerPresence.setModPresentOnServer(true);
-            return;
-        }
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+            ServerPresence.reset();
+            if (client.isLocalServer()) {
+                ServerPresence.setModPresentOnServer(true);
+                return;
+            }
+            if (ClientPlayNetworking.canSend(ModNetworking.PING_ID)) {
+                ServerPresence.setModPresentOnServer(true);
+                ClientPlayNetworking.send(ModNetworking.PING_ID, PacketByteBufs.empty());
+            }
+        });
 
-        ClientPacketListener listener = mc.getConnection();
-        if (listener == null && event.getPlayer() != null) {
-            listener = event.getPlayer().connection;
-        }
-        if (listener != null && ModNetworking.CHANNEL.isRemotePresent(listener.getConnection())) {
-            ServerPresence.setModPresentOnServer(true);
-            ModNetworking.CHANNEL.sendToServer(new PresencePingPacket());
-        }
-    }
-
-    @SubscribeEvent
-    public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
-        ServerPresence.reset();
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ServerPresence.reset());
     }
 }

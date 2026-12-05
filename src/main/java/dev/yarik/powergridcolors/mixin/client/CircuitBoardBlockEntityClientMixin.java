@@ -24,7 +24,6 @@ public abstract class CircuitBoardBlockEntityClientMixin {
         if (self.getLevel() != null && self.getLevel().isClientSide && !ServerPresence.isModPresentOnServer()) {
             if (LocalColorCache.applyTo(self.getSchematic(), self.getLevel(), self.getBlockPos())) {
                 self.quads = null;
-                self.requestModelDataUpdate();
                 Component.modelChanged(self.getBlockPos());
             }
         }

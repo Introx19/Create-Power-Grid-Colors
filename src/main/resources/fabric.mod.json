@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "powergrid_colors",
+  "version": "${version}",
+  "name": "Power Grid Circuit Colors",
+  "description": "Full customization for circuit boards in Create: Power Grid! Colored wire traces, per-component outline & pad colors, 6 PCB themes, Alt wire continuity visualizer, and client-side local color cache.",
+  "authors": [
+    "Introx"
+  ],
+  "contact": {
+    "sources": "https://github.com/Introx19/Create-Power-Grid-Colors"
+  },
+  "license": "MIT",
+  "icon": "assets/powergrid_colors/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.yarik.powergridcolors.PowergridColors"
+    ],
+    "client": [
+      "dev.yarik.powergridcolors.client.PowergridColorsClient"
+    ]
+  },
+  "mixins": [
+    "powergrid_colors.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": "*",
+    "powergrid": ">=0.5.4"
+  }
+}

@@ -2,22 +2,16 @@ package dev.yarik.powergridcolors;
 
 import com.mojang.logging.LogUtils;
 import dev.yarik.powergridcolors.network.ModNetworking;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.fabricmc.api.ModInitializer;
 import org.slf4j.Logger;
 
-@Mod(PowergridColors.MOD_ID)
-public class PowergridColors {
+public class PowergridColors implements ModInitializer {
     public static final String MOD_ID = "powergrid_colors";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public PowergridColors() {
-        FMLJavaModLoadingContext.get().getModEventBus().addListener(this::onCommonSetup);
+    @Override
+    public void onInitialize() {
+        ModNetworking.registerServer();
         LOGGER.info("[PowerGrid Colors] Loaded: per-component outline and terminal colours.");
-    }
-
-    private void onCommonSetup(FMLCommonSetupEvent event) {
-        event.enqueueWork(ModNetworking::register);
     }
 }

@@ -106,7 +106,7 @@ public final class ColorPreservationHelper {
         for (int y = 0; y < 16; y++) {
             for (int x = 0; x < 16; x++) {
                 byte c = saved[y * 16 + x];
-                if (c != 0 && layer.hasTrace(x, y)) {
+                if (c != 0 && layer.get(x, y)) {
                     colorLayer.powergridColors$setColor(x, y, c);
                 }
             }

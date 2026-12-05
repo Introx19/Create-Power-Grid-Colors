@@ -15,6 +15,8 @@ import net.minecraft.network.chat.Component;
 import org.patryk3211.powergrid.circuits.editor.CircuitDesignTableEditScreen;
 import org.patryk3211.powergrid.circuits.schematic.CircuitLayer;
 import org.patryk3211.powergrid.circuits.schematic.CircuitSchematic;
+import org.patryk3211.powergrid.circuits.schematic.CircuitSchematicRender;
+import org.patryk3211.powergrid.circuits.schematic.Line;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -34,6 +36,8 @@ public abstract class CircuitDesignTableEditScreenMixin {
     @Shadow private EditBox nameField;
     @Shadow private boolean backLayer;
     @Shadow @Final private CircuitSchematic schematic;
+    @Shadow private List<Line> fgLines;
+    @Shadow private List<Line> bgLines;
 
     @Unique
     private boolean powergridColors$isConnectActive = false;
@@ -262,7 +266,7 @@ public abstract class CircuitDesignTableEditScreenMixin {
     // Inject PCB Substrate theme overlay before any traces are drawn in renderBg
     @Inject(
             method = "renderBg",
-            at = @At(value = "INVOKE", target = "Lorg/patryk3211/powergrid/circuits/schematic/CircuitSchematicRender;renderLayer(Lorg/patryk3211/powergrid/circuits/schematic/CircuitLayer;Lnet/minecraft/client/gui/GuiGraphics;IIII)V", remap = false)
+            at = @At(value = "INVOKE", target = "Lorg/patryk3211/powergrid/circuits/schematic/CircuitSchematicRender;renderLayer(Ljava/util/List;Lnet/minecraft/client/gui/GuiGraphics;IIII)V", remap = false)
     )
     private void powergridColors$renderPcbSubstrate(GuiGraphics ctx, float delta, int mouseX, int mouseY, CallbackInfo ci) {
         if (!powergridColors$substrateDrawnThisFrame) {
@@ -284,6 +288,28 @@ public abstract class CircuitDesignTableEditScreenMixin {
                     }
                 }
             }
+        }
+    }
+
+    @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(
+            method = "renderBg",
+            at = @At(value = "INVOKE", target = "Lorg/patryk3211/powergrid/circuits/schematic/CircuitSchematicRender;renderLayer(Ljava/util/List;Lnet/minecraft/client/gui/GuiGraphics;IIII)V", remap = false)
+    )
+    private void powergridColors$renderEditorLayerColored(
+            List<Line> lines,
+            GuiGraphics ctx,
+            int xOffset,
+            int yOffset,
+            int scale,
+            int color,
+            com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original
+    ) {
+        if (lines == this.fgLines) {
+            dev.yarik.powergridcolors.client.TraceColorRenderer.renderLayerColored(schematic.front(), ctx, xOffset, yOffset, scale, color);
+        } else if (lines == this.bgLines) {
+            dev.yarik.powergridcolors.client.TraceColorRenderer.renderLayerColored(schematic.back(), ctx, xOffset, yOffset, scale, color);
+        } else {
+            original.call(lines, ctx, xOffset, yOffset, scale, color);
         }
     }
 
@@ -340,7 +366,8 @@ public abstract class CircuitDesignTableEditScreenMixin {
                 int gx = mx / 8;
                 int gy = my / 8;
                 CircuitSchematic.Layer layer = backLayer ? CircuitSchematic.Layer.BACK : CircuitSchematic.Layer.FRONT;
-                if (schematic.hasTrace(layer, gx, gy) || schematic.isPad(gx, gy)) {
+                CircuitLayer activeLayer = backLayer ? schematic.back() : schematic.front();
+                if (activeLayer.get(gx, gy) || schematic.isPad(gx, gy)) {
                     if (gx != powergridColors$lastAltCellX || gy != powergridColors$lastAltCellY || layer != powergridColors$lastAltLayer) {
                         powergridColors$lastAltCellX = gx;
                         powergridColors$lastAltCellY = gy;

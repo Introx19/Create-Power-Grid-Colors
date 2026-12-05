@@ -6,18 +6,41 @@ import net.minecraft.client.gui.GuiGraphics;
 import org.patryk3211.powergrid.circuits.schematic.CircuitLayer;
 import org.patryk3211.powergrid.circuits.schematic.Line;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public final class TraceColorRenderer {
     private TraceColorRenderer() {}
 
     /**
      * Renders a circuit layer with per-cell colors while keeping seamless line connections
-     * and proper padding.
+     * and proper padding (adapted for PowerGrid 0.5.4.1 calculateLines()).
      */
     public static void renderLayerColored(CircuitLayer layer, GuiGraphics ctx, int xOffset, int yOffset, int scale, int defaultColor) {
+        if (layer == null) return;
         ITraceColorLayer colorLayer = (ITraceColorLayer) layer;
 
+        List<Line> allLines = layer.calculateLines();
+        List<Line> verticalLines = new ArrayList<>();
+        List<Line> horizontalLines = new ArrayList<>();
+        boolean[] verticalMask = new boolean[256];
+
+        for (Line line : allLines) {
+            if (line.vertical()) {
+                verticalLines.add(line);
+                int x = line.position();
+                for (int y = line.start(); y <= line.end(); y++) {
+                    if (x >= 0 && x < 16 && y >= 0 && y < 16) {
+                        verticalMask[y * 16 + x] = true;
+                    }
+                }
+            } else {
+                horizontalLines.add(line);
+            }
+        }
+
         // 1. Vertical Lines
-        for (Line line : layer.readVerticalLines()) {
+        for (Line line : verticalLines) {
             int x = line.position();
             int startY = line.start();
             int endY = line.end();
@@ -39,14 +62,13 @@ public final class TraceColorRenderer {
         // 2. Horizontal Lines
         boolean isSemiTransparent = (defaultColor & 0xFF000000) != 0xFF000000;
 
-        for (Line line : layer.readHorizontalLines()) {
+        for (Line line : horizontalLines) {
             int y = line.position();
             int startX = line.start();
             int endX = line.end();
 
             if (isSemiTransparent) {
-                // When semi-transparent, skip intersections with vertical traces to avoid darker squares
-                int curStartX = layer.hasVerticalTrace(startX, y) ?
+                int curStartX = verticalMask[y * 16 + startX] ?
                         startX * scale + scale + xOffset - TraceColorHelper.TRACE_PADDING :
                         startX * scale + xOffset + TraceColorHelper.TRACE_PADDING;
 
@@ -57,7 +79,7 @@ public final class TraceColorRenderer {
 
                 for (int x = startX + 1; x <= endX; x++) {
                     int nextColor = TraceColorHelper.resolveColor(colorLayer.powergridColors$getColor(x, y), defaultColor);
-                    boolean hasVertical = layer.hasVerticalTrace(x, y);
+                    boolean hasVertical = verticalMask[y * 16 + x];
 
                     if (hasVertical || nextColor != curColor) {
                         int flushEndX = hasVertical ?
@@ -82,7 +104,6 @@ public final class TraceColorRenderer {
                     }
                 }
             } else {
-                // Opaque mode: group contiguous segments by color
                 int segStart = startX;
                 int currentResolvedColor = TraceColorHelper.resolveColor(colorLayer.powergridColors$getColor(startX, y), defaultColor);
 
