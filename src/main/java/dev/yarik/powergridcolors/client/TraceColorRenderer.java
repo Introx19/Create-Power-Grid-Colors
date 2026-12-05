@@ -29,7 +29,7 @@ public final class TraceColorRenderer {
             if (line.vertical()) {
                 verticalLines.add(line);
                 int x = line.position();
-                for (int y = line.start(); y <= line.end(); y++) {
+                for (int y = line.start(); y < line.end(); y++) {
                     if (x >= 0 && x < 16 && y >= 0 && y < 16) {
                         verticalMask[y * 16 + x] = true;
                     }
@@ -43,7 +43,8 @@ public final class TraceColorRenderer {
         for (Line line : verticalLines) {
             int x = line.position();
             int startY = line.start();
-            int endY = line.end();
+            int endY = line.end() - 1;
+            if (endY < startY) continue;
 
             int segStart = startY;
             int currentResolvedColor = TraceColorHelper.resolveColor(colorLayer.powergridColors$getColor(x, startY), defaultColor);
@@ -65,7 +66,8 @@ public final class TraceColorRenderer {
         for (Line line : horizontalLines) {
             int y = line.position();
             int startX = line.start();
-            int endX = line.end();
+            int endX = line.end() - 1;
+            if (endX < startX) continue;
 
             if (isSemiTransparent) {
                 int curStartX = verticalMask[y * 16 + startX] ?

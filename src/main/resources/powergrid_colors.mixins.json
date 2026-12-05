@@ -13,6 +13,7 @@
   ],
   "client": [
     "client.ComponentFootprintMixin",
+    "client.ComponentPropertiesWidgetMixin",
     "client.CircuitSchematicRenderMixin",
     "client.CircuitEditWidgetMixin",
     "client.CircuitBoardModelMixin",
